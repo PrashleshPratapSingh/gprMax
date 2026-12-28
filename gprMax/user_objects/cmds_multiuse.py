@@ -254,12 +254,15 @@ class ExcitationFile(GridUserObject):
         logger.info(self.grid_name(grid) + f"Excitation file: {excitationfile}")
 
         # Get waveform names
-        waveformIDs = np.loadtxt(excitationfile, max_rows=1, dtype=str, ndmin=1)
+        waveformIDs = np.loadtxt(
+            excitationfile, max_rows=1, dtype=str, ndmin=1, encoding="utf-8-sig"
+        )
 
         # Read all waveform values into an array
         waveformvalues = np.loadtxt(
             excitationfile,
             skiprows=1,
+            encoding="utf-8-sig",
             dtype=config.sim_config.dtypes["float_or_double"],
             ndmin=2,
         )

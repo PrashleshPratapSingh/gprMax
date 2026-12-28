@@ -71,3 +71,13 @@ def test_hard_and_resistive_cache_donors_do_not_cross_lattices(fake_grid, resist
     for first, second in ((0, 2), (1, 3)):
         name = "waveformvalues_wholedt" if resistances[first] == 0 else "waveformvalues_halfdt"
         assert getattr(grid.voltagesources[first], name) is getattr(grid.voltagesources[second], name)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_excitation_file_preserves_time_column(tmp_path, fake_grid, encoding):
+    grid = fake_grid(iterations=5, dt=0.5, timewindow=2.0)
+    path = tmp_path / "pulse.txt"
+    path.write_text("time pulse\n0 0\n1 1\n2 0\n", encoding=encoding)
+    ExcitationFile(path).build(grid)
+    assert [waveform.ID for waveform in grid.waveforms] == ["pulse"]
+    np.testing.assert_allclose(grid.waveforms[0].userfunc(np.arange(5) * 0.5), [0, 0.5, 1, 0.5, 0])
