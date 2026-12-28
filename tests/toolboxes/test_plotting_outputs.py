@@ -798,3 +798,15 @@ def test_plot_ascan_strips_legacy_out_extension(tmp_path, input_name, expected_p
 
     assert (tmp_path / expected_png).is_file()
     assert not (tmp_path / f"{input_name}_rxs_rx1.png").exists()
+
+
+def test_handle_plot_output_saves_on_cairo(tmp_path, monkeypatch):
+    cairo = pytest.importorskip("matplotlib.backends.backend_cairo")
+    monkeypatch.setattr(plt, "get_backend", lambda: "cairo")
+    fig = plt.figure()
+    cairo.FigureCanvasCairo(fig)
+    try:
+        handle_plot_output(plt, fig, tmp_path / "trace.out", show=True)
+        assert (tmp_path / "trace.png").read_bytes().startswith(b"\x89PNG")
+    finally:
+        plt.close(fig)
